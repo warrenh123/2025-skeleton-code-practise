@@ -188,6 +188,17 @@ namespace TargetClearCS
             DisplayTargets(Targets);
             DisplayNumbersAllowed(NumbersAllowed);
             DisplayTargetMultiples(Targets);
+            //QUESTION 12
+            if (CanGetATargetUsingThreeNumbers(Targets, NumbersAllowed))
+            {
+                Console.WriteLine("Hint: It IS possible to make one of the targets using exactly 3 available numbers!");
+            }
+            else
+            {
+                Console.WriteLine("Hint: It is NOT possible to make any target using exactly 3 available numbers.");
+            }
+            Console.WriteLine();
+
             DisplayScore(Score);
         }
 
@@ -220,6 +231,61 @@ namespace TargetClearCS
             Console.WriteLine($"Repeated targets: {output}");
         }
         //QUESTION 11 END
+
+        //QUESTION 12 START
+        static bool CanGetATargetUsingThreeNumbers(List<int> Targets, List<int> NumbersAllowed)
+        {
+            string[] Ops = { "+", "-", "*", "/" };
+
+            for(int i = 0; i < 5; i++)
+            {
+                for(int j = 0; j < 5; j++)
+                {
+                    for(int k = 0; k < 5; k++)
+                    {
+                        if(i!=k && i!=j && j!=k)
+                        {
+                            for(int op1 = 0; op1 < 4; op1++)
+                            {
+                                for(int op2 = 0; op2 < 4; op2++)
+                                {
+                                    // 1. Construct Structure 1
+                                    List<string> Rpn1 = new List<string> { 
+                                        NumbersAllowed[i].ToString(), 
+                                        NumbersAllowed[j].ToString(), 
+                                        Ops[op1], 
+                                        NumbersAllowed[k].ToString(), 
+                                        Ops[op2] 
+                                    };
+
+                                    // 2. Construct Structure 2
+                                    List<string> Rpn2 = new List<string> { 
+                                        NumbersAllowed[i].ToString(), 
+                                        NumbersAllowed[j].ToString(), 
+                                        NumbersAllowed[k].ToString(), 
+                                        Ops[op2], 
+                                        Ops[op1] 
+                                    };
+
+                                    // 3. Evaluate both versions
+                                    int Result1 = EvaluateRPN(Rpn1);
+                                    int Result2 = EvaluateRPN(Rpn2);
+
+                                    // 4. Check if either result is one of the live targets on the board
+                                    if (Targets.Contains(Result1) && Result1 != -1) return true;
+                                    if (Targets.Contains(Result2) && Result2 != -1) return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+
+
+
 
         static void DisplayScore(int Score)
         {
